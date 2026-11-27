@@ -1,0 +1,5 @@
+// expect: REJECT - A string is missing its closing quote
+project p { }
+task tests {
+    run "./app --test;
+}

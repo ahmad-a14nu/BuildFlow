@@ -1,0 +1,9 @@
+// Whitespace is never significant: TABS, one-line blocks, any order of declarations.
+// Names that merely START with a keyword (runner, target_x) are allowed.
+project layout{language "cpp";}
+task runner{after[target_x];run "./target_x";}
+target target_x:executable{sources["x.cpp"];}
+profile release {
+	optimize speed;
+		warnings   error;
+}

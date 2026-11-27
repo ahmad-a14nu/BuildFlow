@@ -1,0 +1,87 @@
+// GENERATED from buildflow.bnf by bnf_to_lark.py. Do not edit by hand.
+
+program: project_decl decl_list
+decl_list: decl decl_list
+           | 
+decl: profile_decl
+      | target_decl
+      | task_decl
+      | workflow_decl
+      | guard_decl
+project_decl: "project" IDENT "{" project_fields "}"
+project_fields: project_field project_fields
+                | 
+project_field: "language" STRING ";"
+               | "version" STRING ";"
+               | "description" STRING ";"
+profile_decl: "profile" IDENT "{" profile_fields "}"
+profile_fields: profile_field profile_fields
+                | 
+profile_field: "optimize" opt_level ";"
+               | "debug_info" boolean ";"
+               | "warnings" warning_level ";"
+               | "flags" string_list ";"
+               | "defines" string_list ";"
+               | "description" STRING ";"
+opt_level: "none"
+           | "speed"
+           | "size"
+warning_level: "off"
+               | "default"
+               | "all"
+               | "error"
+target_decl: "target" IDENT ":" target_type "{" target_fields "}"
+target_fields: target_field target_fields
+               | 
+target_field: "sources" string_list ";"
+              | "depends" ident_list ";"
+              | "includes" string_list ";"
+              | "defines" string_list ";"
+              | "flags" string_list ";"
+              | "description" STRING ";"
+target_type: "executable"
+             | "library"
+task_decl: "task" IDENT "{" task_fields "}"
+task_fields: task_field task_fields
+             | 
+task_field: "run" STRING ";"
+            | "after" ident_list ";"
+            | "timeout" INTEGER ";"
+            | "retry" INTEGER ";"
+            | "description" STRING ";"
+workflow_decl: "workflow" IDENT "{" workflow_fields "}"
+workflow_fields: workflow_field workflow_fields
+                 | 
+workflow_field: "profile" IDENT ";"
+                | "steps" ident_list ";"
+                | "on_failure" workflow_action ";"
+                | "description" STRING ";"
+workflow_action: "stop"
+                 | "continue"
+guard_decl: "guard" IDENT "{" guard_fields "}"
+guard_fields: guard_field guard_fields
+              | 
+guard_field: "require" ident_list ";"
+             | "on_failure" guard_action ";"
+             | "description" STRING ";"
+guard_action: "block"
+              | "warn"
+ident_list: "[" "]"
+            | "[" idents "]"
+idents: IDENT
+        | IDENT "," idents
+string_list: "[" "]"
+             | "[" strings "]"
+strings: STRING
+         | STRING "," strings
+boolean: "true"
+         | "false"
+
+// ---------------------------------------------------------------- lexical rules
+// (from the "lexical rules" section of buildflow.bnf)
+IDENT: /[A-Za-z_][A-Za-z0-9_]*/
+STRING: /"([^"\\\n]|\\.)*"/
+INTEGER: /[0-9]+/
+COMMENT: /\/\/[^\n]*/
+%ignore COMMENT
+%ignore /[ \t\r\n]+/

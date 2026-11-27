@@ -1,0 +1,5 @@
+// expect: REJECT - 'sources' needs a [list], not a single string
+project p { }
+target app : executable {
+    sources "main.cpp";
+}

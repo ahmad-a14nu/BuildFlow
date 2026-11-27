@@ -1,0 +1,5 @@
+// expect: REJECT - Only 'executable' or 'library' are target types
+project p { }
+target app : program {
+    sources ["main.cpp"];
+}

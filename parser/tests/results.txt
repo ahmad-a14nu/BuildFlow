@@ -1,0 +1,115 @@
+RESULT  EXPECTED  GOT       FILE
+PASS    accept    accept    tests/valid/01_demo.bflow
+PASS    accept    accept    tests/valid/02_minimal.bflow
+PASS    accept    accept    tests/valid/03_every_field.bflow
+PASS    accept    accept    tests/valid/04_layout_freedom.bflow
+PASS    reject    reject    tests/invalid/01_missing_semicolon.bflow
+PASS    reject    reject    tests/invalid/02_list_required.bflow
+PASS    reject    reject    tests/invalid/03_integer_required.bflow
+PASS    reject    reject    tests/invalid/04_keyword_as_name.bflow
+PASS    reject    reject    tests/invalid/05_target_without_type.bflow
+PASS    reject    reject    tests/invalid/06_unknown_target_type.bflow
+PASS    reject    reject    tests/invalid/07_task_with_type.bflow
+PASS    reject    reject    tests/invalid/08_guard_wrong_action.bflow
+PASS    reject    reject    tests/invalid/09_missing_project.bflow
+PASS    reject    reject    tests/invalid/10_unclosed_block.bflow
+PASS    reject    reject    tests/invalid/11_unterminated_string.bflow
+PASS    reject    reject    tests/invalid/12_trailing_comma.bflow
+PASS    reject    reject    tests/invalid/13_depends_on_strings.bflow
+PASS    reject    reject    tests/invalid/14_make_syntax.bflow
+PASS    reject    reject    tests/invalid/15_bad_optimize_level.bflow
+
+19 passed, 0 failed, 19 total
+
+Rejection messages
+------------------
+REJECT - Missing ';' after a field
+tests/invalid/01_missing_semicolon.bflow:5:1: syntax error: unexpected '}'
+    }
+    ^
+  expected: ';'
+
+REJECT - 'sources' needs a [list], not a single string
+tests/invalid/02_list_required.bflow:4:13: syntax error: unexpected string "main.cpp"
+        sources "main.cpp";
+                ^
+  expected: '['
+
+REJECT - 'retry' needs an integer, not a string
+tests/invalid/03_integer_required.bflow:4:11: syntax error: unexpected string "two"
+        retry "two";
+              ^
+  expected: a number
+
+REJECT - 'run' is a reserved word and cannot be a name
+tests/invalid/04_keyword_as_name.bflow:3:6: syntax error: unexpected 'run'
+    task run {
+         ^
+  expected: a name
+
+REJECT - A target must state its type in the header
+tests/invalid/05_target_without_type.bflow:3:12: syntax error: unexpected '{'
+    target app {
+               ^
+  expected: ':'
+
+REJECT - Only 'executable' or 'library' are target types
+tests/invalid/06_unknown_target_type.bflow:3:14: syntax error: unexpected name 'program'
+    target app : program {
+                 ^
+  expected: 'executable', 'library'
+
+REJECT - A task is an action, never a file, so it has no type
+tests/invalid/07_task_with_type.bflow:3:12: syntax error: unexpected ':'
+    task tests : executable {
+               ^
+  expected: '{'
+
+REJECT - 'stop' is a workflow action; a guard allows only block or warn
+tests/invalid/08_guard_wrong_action.bflow:5:16: syntax error: unexpected 'stop'
+        on_failure stop;
+                   ^
+  expected: 'block', 'warn'
+
+REJECT - Every file must start with a project block
+tests/invalid/09_missing_project.bflow:2:1: syntax error: unexpected 'target'
+    target app : executable {
+    ^
+  expected: 'project'
+
+REJECT - A block is opened with '{' but never closed
+tests/invalid/10_unclosed_block.bflow:4:26: syntax error: unexpected end of file
+        sources ["main.cpp"];
+                             ^
+  expected: 'defines', 'depends', 'description', 'flags', 'includes', 'sources', '}'
+
+REJECT - A string is missing its closing quote
+tests/invalid/11_unterminated_string.bflow:4:9: syntax error: unexpected character '"'
+        run "./app --test;
+            ^
+  hint: a string is missing its closing quote (strings cannot span lines)
+
+REJECT - A list cannot end with a comma
+tests/invalid/12_trailing_comma.bflow:4:23: syntax error: unexpected ']'
+        steps [app, tests,];
+                          ^
+  expected: a name
+
+REJECT - 'depends' takes target NAMES, not strings
+tests/invalid/13_depends_on_strings.bflow:4:14: syntax error: unexpected string "core"
+        depends ["core"];
+                 ^
+  expected: ']', a name
+
+REJECT - Make-style rules are not BuildFlow (no tab recipes)
+tests/invalid/14_make_syntax.bflow:3:1: syntax error: unexpected name 'app'
+    app: main.cpp
+    ^
+  expected: 'guard', 'profile', 'target', 'task', 'workflow', end of file
+
+REJECT - 'optimize' only allows none, speed or size
+tests/invalid/15_bad_optimize_level.bflow:4:14: syntax error: unexpected name 'fast'
+        optimize fast;
+                 ^
+  expected: 'none', 'size', 'speed'
+

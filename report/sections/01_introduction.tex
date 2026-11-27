@@ -1,0 +1,16 @@
+% ================================================================ 1. Introduction
+\section{Introduction}
+\label{sec:intro}
+
+A \emph{domain-specific language} (DSL) is a language built for one problem area. It trades the generality of a general-purpose language for notation that matches the concepts of its domain~\cite{mernik2005,vandeursen2000,fowler2010}, as SQL does for relational data and \LaTeX{} does for documents. This report proposes \BF{}, a DSL for \textbf{software build management}: describing how source files become libraries and executables, which settings to build them with (debug or release), and which actions (tests, packaging, release checks) run around the build.
+
+\paragraph{Motivation.} Every developer on a project reads and changes its build description, yet the two most widely used tools for C and C++ express it in languages with well-known pitfalls. GNU Make~\cite{gnumake} requires an invisible TAB before every recipe line, uses cryptic variables such as \code{\$@}, treats every value as an untyped string, and does not distinguish files from actions. CMake~\cite{cmakedocs} represents lists as semicolon-separated strings, offers old and modern commands for the same purpose, and moves workflows into separate scripts.
+
+\paragraph{Approach.} We classified each problem by what a \emph{language design} can fix: \textbf{syntactic} issues (a grammar can rule them out, and a parser can demonstrate it), \textbf{model} issues (they need a semantic checker) and \textbf{runtime} issues (no grammar can address them). \BF{} deliberately targets the first class. As confirmed with the course instructor, the deliverable is a language plus a \emph{parser} that recognises it; translating \BF{} into Make or CMake is out of scope.
+
+\paragraph{Contributions.}
+(1)~A classified problem analysis of GNU Make and CMake (Section~\ref{sec:lit}).
+(2)~The design of \BF{}: six constructs in one declarative block form with typed values (Section~\ref{sec:features}).
+(3)~A grammar in \emph{strict} BNF, with 31 rules and \textbf{zero LALR(1) conflicts} (Section~\ref{sec:bnf}).
+(4)~A parser generated \emph{mechanically from that exact BNF}, with precise error messages, an interactive mode, and 19 test programs that all pass (Section~\ref{sec:parser}).
+(5)~An evaluation of readability and writability against Make and CMake (Section~\ref{sec:eval}).

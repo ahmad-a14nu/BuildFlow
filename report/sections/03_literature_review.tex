@@ -1,0 +1,78 @@
+% ================================================================ 3. Literature Review
+\section{Literature Review}
+\label{sec:lit}
+
+\paragraph{DSLs.} Van Deursen, Klint and Visser~\cite{vandeursen2000} define a DSL as a language that ``offers, through appropriate notations and abstractions, expressive power focused on, and usually restricted to, a particular problem domain''. Mernik, Heering and Sloane~\cite{mernik2005} describe when developing one is worthwhile and identify design patterns, including \emph{language invention} with a dedicated syntax and parser, which is the route \BF{} takes. Fowler~\cite{fowler2010} distinguishes \emph{internal} DSLs hosted in a general-purpose language (Gradle in Groovy/Kotlin) from \emph{external} DSLs with their own parser (Make, \BF{}). We judge language quality by Sebesta's criteria~\cite{sebesta2016}: readability, writability and reliability. On the engine side, Mokhov et al.~\cite{mokhov2018} describe Make as building a static dependency graph from the makefile and executing tasks in topological order, deciding what to rebuild from file modification times. Their work concerns build \emph{engines}; \BF{} concerns the \emph{language}, which is complementary.
+
+\subsection{GNU Make}
+Make was created by Stuart Feldman at Bell Labs~\cite{feldman1979}. A Makefile is a list of \emph{rules}: a target, its prerequisites, and a \emph{recipe} of shell commands that rebuild the target when it is older than a prerequisite. The core model is small, Make is available on almost every Unix-like system, and it works for any language (Listing~\ref{lst:make} shows the running example).
+\begin{itemize}
+  \item \textbf{Invisible TAB requirement.} Recipe lines must start with a TAB; spaces cause the error ``\code{missing separator}''~\cite{gnumake}. Feldman later explained that the rule began as a quick implementation shortcut, and that he kept it because, within weeks, make already had about a dozen users whom he did not want to disrupt~\cite{raymond2003}. GNU Make~3.82 added \code{.RECIPEPREFIX} to change the character, but TAB remains the default.
+  \item \textbf{Cryptic automatic variables:} \code{\$@} (target), \code{\$<} (first prerequisite), \code{\$\textasciicircum} (all prerequisites)~\cite{gnumake}.
+  \item \textbf{Files and actions share one syntax.} \code{test} or \code{clean} must be declared \code{.PHONY}, or a file with the same name makes Make skip them~\cite{gnumake}.
+  \item \textbf{Untyped values and no profiles.} Every value is a string, and debug/release builds are emulated with variables and conditionals.
+  \item \textbf{Runtime limits} that syntax cannot fix: header dependencies are not discovered automatically, recursive Make yields an incomplete dependency graph~\cite{miller1998}, and rebuilds rely on timestamps.
+\end{itemize}
+
+\subsection{CMake}
+CMake is a cross-platform \emph{meta-build} system developed by Kitware and publicly launched in 2000, originally for the Insight Toolkit (ITK)~\cite{cmakehistory}. A \code{CMakeLists.txt} is a sequence of commands from which CMake \emph{generates} build files for Make, Ninja or IDEs~\cite{cmakedocs}. It is the de facto standard for C and C++: it is cross-platform, has typed targets (\code{add\_library} vs.\ \code{add\_executable}), finds packages, and includes testing and packaging (Listing~\ref{lst:cmake}).
+\begin{itemize}
+  \item \textbf{Everything is a string.} ``Every object in CMake is a string'', and lists are strings with \code{;} separators~\cite{cmaketutorial}. A quoted argument is always exactly one argument, while an unquoted one is split at \code{;}~\cite{cmakelanguage}.
+  \item \textbf{Several ways to do one thing}: the directory-wide \code{include\_directories} coexists with the target-based \code{target\_include\_directories}, which the documentation recommends for new code~\cite{cmakedocs}.
+  \item \textbf{Surprising evaluation.} \code{if()} automatically dereferences unquoted arguments as variable names. Before CMake~3.1 this also applied to quoted arguments; policy CMP0054 changed it, and the old behaviour was only removed in CMake~4.0~\cite{cmakecmp0054}. Command names are case-insensitive~\cite{cmakelanguage}.
+  \item \textbf{Imperative and fragmented.} A declarative description is written as commands, and workflows (build, then test) live in scripts, CI files or \code{CMakePresets.json} (workflow presets since CMake~3.25)~\cite{cmakepresets}.
+\end{itemize}
+
+\subsection{Other Build Languages}
+\textbf{Meson}~\cite{meson} uses function calls, e.g.\ \code{executable(\textquotesingle{}app\textquotesingle{}, \textquotesingle{}main.cpp\textquotesingle{}, link\_with : core)}. Its documentation states the language is \emph{strongly typed}, ``so no object is ever converted to another under the covers'', and it has no user-defined functions. Meson is the closest design to \BF{}'s goals and is more concise for simple builds, but it remains a scripting language and has no constructs for workflows or release conditions.
+\textbf{Bazel}~\cite{bazel} uses Starlark, ``a dialect of Python intended for use as a configuration language''~\cite{starlark}, with explicit attributes, e.g.\ \code{cc\_binary(name = "app", srcs = ["main.cpp"], deps = [":core"])}. Its explicit, typed attributes influenced \BF{}; its costs are labels such as \code{//pkg:core} and indentation-sensitive syntax.
+\textbf{Gradle}~\cite{gradle} is an \emph{internal} DSL in Groovy or Kotlin with first-class tasks executed as a DAG. It shows that tasks deserve first-class treatment, at the cost of learning a host language and a large API.
+\textbf{Ninja}~\cite{ninja} is a small engine whose files are meant to be generated by tools such as CMake; its manual states: ``Where other build systems are high-level languages, Ninja aims to be an assembler.'' \BF{} is purely the human-facing layer.
+
+\paragraph{Closest syntactic relatives: GN and Qbs.} Two existing languages already use \BF{}'s block style. \textbf{GN}~\cite{gn}, Google's meta-build tool for Chromium, generates Ninja files from declarations such as \code{executable("app") \{ sources = [ "main.cc" ] deps = [ ":core" ] \}}. \textbf{Qbs}~\cite{qbs}, the Qt Build Suite, uses QML-style items such as \code{CppApplication \{ name: "app"; files: ["main.cpp"] \}}; the Qt Company deprecated it in 2018. Both are programming languages rather than pure descriptions: GN has variables, conditionals and templates, and Qbs property values are JavaScript expressions. Neither has first-class tasks or workflows. \BF{} therefore does not claim a new \emph{look}; its contribution is the combination described below.
+
+\subsection{Problem Analysis and Gap}
+\label{sec:problems}
+Table~\ref{tab:problems} classifies each problem as \textbf{S} (syntactic: a grammar can rule it out), \textbf{M} (model: needs a semantic checker) or \textbf{R} (runtime: outside language design). \BF{} targets the S class. Table~\ref{tab:compare} compares the languages on the properties these problems concern.
+
+\begin{table}[H]
+\centering
+\caption{Classified problems of GNU Make (MK), CMake (CM), and both (X).}
+\label{tab:problems}
+\small
+\begin{tabularx}{\textwidth}{@{}lLc@{\hspace{1.2em}}lLc@{}}
+\toprule
+\textbf{ID} & \textbf{Problem} & \textbf{Cl.} & \textbf{ID} & \textbf{Problem} & \textbf{Cl.} \\
+\midrule
+MK1 & Invisible TAB before recipes & S & CM1 & Several commands for one purpose & S \\
+MK2 & Cryptic \code{\$@ \$< \$\textasciicircum} & S & CM2 & Lists are \code{;}-separated strings & S \\
+MK3 & Files vs.\ actions; \code{.PHONY} & S & CM3 & \code{if()} auto-dereferencing, policies & S/M \\
+MK4 & Untyped values & S & CM4 & Case-insensitive command names & S \\
+MK5 & No first-class profiles & S/M & CM5 & Imperative style for a declaration & S \\
+MK6--9 & Headers, recursion, timestamps & R & CM6--7 & Generator expressions; build types & S/M \\
+X1 & Tasks/workflows second-class & S & X2 & Release conditions not declared & M \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Feature comparison: our assessment based on the cited documentation (\yes{} yes, \no{} no, ``part.'' = only with conventions or a separate file).}
+\label{tab:compare}
+\small
+\begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
+\toprule
+\textbf{Property} & \textbf{Make} & \textbf{CMake} & \textbf{Meson} & \textbf{Bazel} & \textbf{Gradle} & \textbf{\BF{}} \\
+\midrule
+Typed values (list vs.\ string vs.\ number) & \no & \no & \yes & \yes & \yes & \yes \\
+Whitespace never significant & \no & \yes & \yes & \no & \yes & \yes \\
+Files vs.\ actions distinguished & part. & \yes & \yes & \yes & \yes & \yes \\
+Profiles inside the build language & \no & part. & part. & part. & part. & \yes \\
+Workflows inside the build file & part. & \no & \no & \no & \yes & \yes \\
+One uniform declaration form & \no & \no & \no & \yes & \no & \yes \\
+Purely declarative (no general code) & part. & \no & part. & part. & \no & \yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Gap.} Each idea exists somewhere (block syntax in GN and Qbs, typed values in Meson and Bazel, first-class tasks in Gradle, presets in CMake), but no reviewed language combines a purely declarative external syntax, values typed by the grammar itself, one uniform declaration form, and first-class profiles, tasks and workflows. \BF{} proposes this combination. We do not claim it is more powerful than these tools: it is a specification language, not a build engine.

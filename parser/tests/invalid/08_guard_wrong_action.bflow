@@ -1,0 +1,6 @@
+// expect: REJECT - 'stop' is a workflow action; a guard allows only block or warn
+project p { }
+guard release_gate {
+    require [tests];
+    on_failure stop;
+}

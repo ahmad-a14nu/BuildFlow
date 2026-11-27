@@ -1,0 +1,5 @@
+REJECTED  tests/invalid/14_make_syntax.bflow
+tests/invalid/14_make_syntax.bflow:3:1: syntax error: unexpected name 'app'
+    app: main.cpp
+    ^
+  expected: 'guard', 'profile', 'target', 'task', 'workflow', end of file

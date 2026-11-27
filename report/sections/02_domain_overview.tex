@@ -1,0 +1,68 @@
+% ================================================================ 2. Domain Overview
+\section{Domain Overview}
+\label{sec:domain}
+
+A \emph{build system} automates turning source code into deliverables: compiling sources into object files, combining them into libraries and executables, and running follow-up actions such as tests. Its central problem is \emph{correct, minimal rebuilding}: after a change, rebuild exactly the outputs that depend on it~\cite{feldman1979,mokhov2018}. This requires a \emph{dependency graph}, and stating that graph is the job of a build \emph{language}. Mokhov et al.~\cite{mokhov2018} split a build system into a \emph{scheduler}, which decides task order, and a \emph{rebuilder}, which decides what is out of date; the language sits in front of both, and it is the only layer \BF{} addresses.
+
+\subsection{Concepts, Stakeholders and Tasks}
+The domain's core concepts are:
+\begin{itemize}
+  \item \textbf{source files}, the human-written inputs;
+  \item \textbf{targets}, the produced outputs (executables or libraries);
+  \item \textbf{dependencies} (``Y uses X, so build X first''), which together form an acyclic graph;
+  \item \textbf{profiles}, named settings such as debug and release;
+  \item \textbf{tasks}, actions that produce no file, such as running tests;
+  \item \textbf{workflows}, ordered sequences of builds and tasks, such as CI;
+  \item \textbf{release preconditions}, such as ``no release unless the tests pass''.
+\end{itemize}
+\BF{} has one construct for each of these (Table~\ref{tab:constructs}). Incremental rebuilding and generating files for other tools are runtime concerns, outside a language's scope.
+
+\begin{table}[H]
+\centering
+\caption{Stakeholders of a build description, their roles and typical tasks.}
+\label{tab:stakeholders}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}LL@{}}
+\toprule
+\textbf{Stakeholder} & \textbf{Role} & \textbf{Typical tasks in the build file} \\
+\midrule
+Application developer & Writes and changes the code & Add sources and dependencies; switch debug/release \\
+Tester / QA engineer & Verifies behaviour & Define test tasks, their order, time limits and retries \\
+Build / release engineer & Owns the build and delivery pipeline & Define profiles, CI workflows and release conditions \\
+Maintainer / newcomer & Reads the project for the first time & Understand what is built, from what, and why \\
+CI system (automated) & Runs workflows on every change & Consume the workflow definition; report failures \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Most of these stakeholders are not build experts, which is the main argument for a readable build language that is hard to misuse.
+
+\subsection{A Typical Build Process}
+Figure~\ref{fig:graph} shows the running example of this report: a library \code{core} built from two sources, and an executable \code{app} that links against it. A \code{tests} task runs \code{app}, and a release is allowed only if the tests pass. A profile (debug or release) fixes the optimisation level, warnings and macros for the whole build.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.35cm and 0.9cm,
+  file/.style={draw, rounded corners, fill=blue!6, font=\ttfamily\footnotesize, minimum width=1.7cm},
+  product/.style={draw, fill=green!10, font=\ttfamily\footnotesize, minimum width=1.7cm},
+  act/.style={draw, ellipse, fill=orange!15, font=\ttfamily\footnotesize},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[file] (core)  {core.cpp};
+  \node[file, below=of core] (util) {util.cpp};
+  \node[file, below=of util] (main) {main.cpp};
+  \coordinate (mid) at ($(core)!0.5!(util)$);
+  \node[product, right=of mid] (lib) {core (library)};
+  \node[product, right=2.4cm of main] (app) {app (executable)};
+  \node[act, right=of app] (tests) {tests};
+  \node[act, right=of tests] (rel) {release};
+  \draw[arr] (core) -- (lib);
+  \draw[arr] (util) -- (lib);
+  \draw[arr] (main) -- (app);
+  \draw[arr] (lib)  -- (app);
+  \draw[arr] (app)  -- (tests);
+  \draw[arr, dashed] (tests) -- node[above, font=\scriptsize]{guard} (rel);
+\end{tikzpicture}
+\caption{Dependency graph of the running example. Rectangles are files, ellipses are actions; the dashed edge is a release precondition.}
+\label{fig:graph}
+\end{figure}

@@ -1,0 +1,16 @@
+% ---------------------------------------------------------------- 4.3 Usage examples
+\subsection{Usage Examples}
+\label{sec:examples}
+
+Listing~\ref{lst:demo} describes the whole running example of Figure~\ref{fig:graph}: two profiles, a library, an executable, a test task, a CI workflow and a release guard. The parser accepts it (Listing~\ref{lst:outdemo}).
+
+\lstinputlisting[language=BuildFlow, caption={The running example in \BF{} (\code{demo.bflow}).}, label={lst:demo}]{code/demo.bflow}
+
+\paragraph{Reading the example.}
+\begin{itemize}
+  \item The header states the kind of output (\code{target app : executable}), and \code{depends [core]} creates the edge \code{core}~$\rightarrow$~\code{app}.
+  \item File paths are strings (\code{sources ["src/main.cpp"]}); references to other declarations are bare names (\code{depends [core]}, \code{steps [app, tests]}).
+  \item \code{task tests} has no type, so it can never be confused with a file named \code{tests} (Make's \code{.PHONY} problem).
+  \item \code{workflow ci} expresses, in the same file and form, the pipeline that CMake moves into a separate script.
+\end{itemize}
+Layout is free: the smallest valid program is \code{project p \{ \}}, and the same declarations may be written on one line, indented with TABs, or in any order.

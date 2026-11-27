@@ -1,0 +1,5 @@
+// expect: REJECT - 'depends' takes target NAMES, not strings
+project p { }
+target app : executable {
+    depends ["core"];
+}

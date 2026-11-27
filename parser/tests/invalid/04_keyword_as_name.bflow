@@ -1,0 +1,5 @@
+// expect: REJECT - 'run' is a reserved word and cannot be a name
+project p { }
+task run {
+    run "make";
+}

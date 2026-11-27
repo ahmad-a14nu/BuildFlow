@@ -1,0 +1,4 @@
+// expect: REJECT - A block is opened with '{' but never closed
+project p { }
+target app : executable {
+    sources ["main.cpp"];

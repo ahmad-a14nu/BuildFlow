@@ -1,0 +1,55 @@
+// Uses every field of every construct at least once, plus empty lists and empty blocks.
+project everything {
+    language "cpp";
+    version "2.1.0";
+    description "Every field once";
+}
+
+profile debug {
+    optimize none;
+    debug_info true;
+    warnings default;
+    flags ["-fsanitize=address"];
+    defines ["DEBUG", "TRACE=1"];
+    description "Developer build";
+}
+
+profile small { optimize size; debug_info false; warnings off; }
+
+target util : library {
+    sources ["util.cpp"];
+    includes [];
+    defines [];
+    flags ["-fPIC"];
+    description "Shared helpers";
+}
+
+target tool : executable {
+    sources ["tool.cpp", "cli.cpp"];
+    depends [util];
+    includes ["include", "third_party/include"];
+    description "Command-line tool";
+}
+
+task lint { }
+
+task check {
+    after [tool, lint];
+    run "./tool --self-test \"quick\"";
+    timeout 120;
+    retry 0;
+    description "Escaped quotes inside a string";
+}
+
+workflow nightly {
+    profile debug;
+    steps [tool, check];
+    on_failure continue;
+    description "Keep going and report everything";
+}
+
+guard ship {
+    require [check];
+    on_failure warn;
+    description "Warn only";
+}

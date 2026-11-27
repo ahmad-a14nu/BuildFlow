@@ -1,0 +1,283 @@
+% ==================================================================== references.bib
+% Only real, checkable sources. URLs accessed 27 November 2026.
+% VERIFIED ONLINE 27 Nov 2026: mernik2005, vandeursen2000, mokhov2018, feldman1979, miller1998,
+%   knuth1965, naur1963 (authors/venue; DOI removed, unverified), raymond2003 (via TUHS quote of ch. 15),
+%   meson (quote), ninja (quote), starlark (quote), cmakecmp0054, cmakepresets (3.25), cmakefile (GLOB
+%   advice), cmakehistory (CMake origin: ITK, NLM-funded, launched 2000),
+%   gn (Chromium meta-build, generates Ninja), qbs (QML-style; deprecated by Qt Company Oct 2018).
+% Table 6 claims verified 27 Nov 2026: make "missing separator", "missing 'endif'", .PHONY skip,
+%   variables = "string of text", recipes handed to the shell; CMake "Parse error. Function missing
+%   ending ')'", quoted arg = one argument, "Cannot find source file", add_library signature,
+%   tutorial "every object is a string", plain name -> -lfoo (target_link_libraries), CMP0037
+%   reserved names, missing project() = warning, "Flow control statements are not properly nested",
+%   custom build types allowed. Unverifiable claim (trailing ';' empty element) REMOVED. Standard textbooks (sebesta, aho, fowler, chomsky) and
+%   official manuals (gnumake, cmakedocs, bazel, gradle, lark, bison) cited by title/URL.
+
+% ---------------------------------------------------------------- DSLs and PL theory
+@article{mernik2005,
+  author  = {Marjan Mernik and Jan Heering and Anthony M. Sloane},
+  title   = {When and How to Develop Domain-Specific Languages},
+  journal = {ACM Computing Surveys},
+  volume  = {37},
+  number  = {4},
+  pages   = {316--344},
+  year    = {2005},
+  doi     = {10.1145/1118890.1118892}
+}
+
+@article{vandeursen2000,
+  author  = {Arie van Deursen and Paul Klint and Joost Visser},
+  title   = {Domain-Specific Languages: An Annotated Bibliography},
+  journal = {ACM SIGPLAN Notices},
+  volume  = {35},
+  number  = {6},
+  pages   = {26--36},
+  year    = {2000},
+  doi     = {10.1145/352029.352035}
+}
+
+@book{fowler2010,
+  author    = {Martin Fowler},
+  title     = {Domain-Specific Languages},
+  publisher = {Addison-Wesley},
+  year      = {2010}
+}
+
+@book{sebesta2016,
+  author    = {Robert W. Sebesta},
+  title     = {Concepts of Programming Languages},
+  edition   = {11th},
+  publisher = {Pearson},
+  year      = {2016}
+}
+
+@book{aho2006,
+  author    = {Alfred V. Aho and Monica S. Lam and Ravi Sethi and Jeffrey D. Ullman},
+  title     = {Compilers: Principles, Techniques, and Tools},
+  edition   = {2nd},
+  publisher = {Addison-Wesley},
+  year      = {2006}
+}
+
+@article{knuth1965,
+  author  = {Donald E. Knuth},
+  title   = {On the Translation of Languages from Left to Right},
+  journal = {Information and Control},
+  volume  = {8},
+  number  = {6},
+  pages   = {607--639},
+  year    = {1965},
+  doi     = {10.1016/S0019-9958(65)90426-2}
+}
+
+@article{naur1963,
+  author  = {J. W. Backus and others},
+  title   = {Revised Report on the Algorithmic Language {ALGOL} 60},
+  journal = {Communications of the ACM},
+  volume  = {6},
+  number  = {1},
+  pages   = {1--17},
+  year    = {1963},
+  note    = {Edited by Peter Naur}
+}
+
+@book{chomsky1957,
+  author    = {Noam Chomsky},
+  title     = {Syntactic Structures},
+  publisher = {Mouton},
+  address   = {The Hague},
+  year      = {1957}
+}
+
+% ---------------------------------------------------------------- build systems: research
+@article{mokhov2018,
+  author  = {Andrey Mokhov and Neil Mitchell and Simon {Peyton Jones}},
+  title   = {Build Systems {\`a} la Carte},
+  journal = {Proceedings of the ACM on Programming Languages},
+  volume  = {2},
+  number  = {ICFP},
+  pages   = {79:1--79:29},
+  year    = {2018},
+  doi     = {10.1145/3236774}
+}
+
+@article{feldman1979,
+  author  = {Stuart I. Feldman},
+  title   = {Make --- A Program for Maintaining Computer Programs},
+  journal = {Software: Practice and Experience},
+  volume  = {9},
+  number  = {4},
+  pages   = {255--265},
+  year    = {1979},
+  doi     = {10.1002/spe.4380090402}
+}
+
+@article{miller1998,
+  author  = {Peter Miller},
+  title   = {Recursive Make Considered Harmful},
+  journal = {AUUGN Journal of AUUG Inc.},
+  volume  = {19},
+  number  = {1},
+  pages   = {14--25},
+  year    = {1998}
+}
+
+@book{raymond2003,
+  author    = {Eric S. Raymond},
+  title     = {The Art of {UNIX} Programming},
+  publisher = {Addison-Wesley},
+  year      = {2003},
+  note      = {Chapter 15 (discussion of make)}
+}
+
+% ---------------------------------------------------------------- build tools: official documentation
+@manual{gnumake,
+  author       = {Richard M. Stallman and Roland McGrath and Paul D. Smith},
+  title        = {{GNU} Make: A Program for Directing Recompilation},
+  organization = {Free Software Foundation},
+  year         = {2023},
+  note         = {For GNU make version 4.4.1},
+  url          = {https://www.gnu.org/software/make/manual/}
+}
+
+@manual{cmakedocs,
+  title        = {{CMake} Reference Documentation},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/}
+}
+
+@manual{cmakelanguage,
+  title        = {cmake-language(7): {CMake} Language Reference},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/manual/cmake-language.7.html}
+}
+
+@manual{cmakecmp0054,
+  title        = {{CMake} Policy {CMP0054}: Only Interpret if() Arguments as Variables or Keywords When Unquoted},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/policy/CMP0054.html}
+}
+
+@manual{cmaketutorial,
+  title        = {{CMake} Tutorial (Step 2: {CMake} Language Fundamentals)},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/guide/tutorial/index.html}
+}
+
+@manual{cmakeaddlibrary,
+  title        = {{CMake} Command add\_library},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/command/add_library.html}
+}
+
+@manual{cmaketll,
+  title        = {{CMake} Command target\_link\_libraries},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/command/target_link_libraries.html}
+}
+
+@manual{cmakecmp0037,
+  title        = {{CMake} Policy {CMP0037}: Target Names Should Not Be Reserved and Should Match a Validity Pattern},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/policy/CMP0037.html}
+}
+
+@manual{cmakebuildtype,
+  title        = {{CMake} Variable {CMAKE\_BUILD\_TYPE}},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html}
+}
+
+@manual{cmakepresets,
+  title        = {cmake-presets(7): {CMake} Presets},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html}
+}
+
+@manual{cmakefile,
+  title        = {{CMake} Command file(): {GLOB}},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/cmake/help/latest/command/file.html}
+}
+
+@manual{cmakehistory,
+  title        = {History of {CMake}},
+  organization = {Kitware, Inc.},
+  year         = {2026},
+  url          = {https://cmake.org/history/}
+}
+
+@manual{meson,
+  title        = {The {Meson} Build System: Syntax},
+  organization = {The Meson development team},
+  year         = {2026},
+  url          = {https://mesonbuild.com/Syntax.html}
+}
+
+@manual{bazel,
+  title        = {Bazel Documentation},
+  organization = {Google},
+  year         = {2026},
+  url          = {https://bazel.build/}
+}
+
+@manual{starlark,
+  title        = {Starlark Language Specification},
+  organization = {The Bazel Authors},
+  year         = {2026},
+  url          = {https://github.com/bazelbuild/starlark/blob/master/spec.md}
+}
+
+@manual{gradle,
+  title        = {Gradle User Manual},
+  organization = {Gradle, Inc.},
+  year         = {2026},
+  url          = {https://docs.gradle.org/current/userguide/userguide.html}
+}
+
+@manual{ninja,
+  author       = {Evan Martin},
+  title        = {The Ninja Build System: Manual},
+  year         = {2026},
+  url          = {https://ninja-build.org/manual.html}
+}
+
+@manual{gn,
+  title        = {{GN} Reference},
+  organization = {The Chromium Authors},
+  year         = {2026},
+  url          = {https://gn.googlesource.com/gn/+/main/docs/reference.md}
+}
+
+@manual{qbs,
+  title        = {Qbs Manual: Overview},
+  organization = {The Qt Company},
+  year         = {2026},
+  url          = {https://doc.qt.io/qbs/overview.html}
+}
+
+% ---------------------------------------------------------------- parser tools
+@misc{lark,
+  author       = {Erez Shinan and others},
+  title        = {Lark: A Parsing Toolkit for {Python}},
+  howpublished = {\url{https://github.com/lark-parser/lark}},
+  note         = {Version 1.3.1},
+  year         = {2026}
+}
+
+@manual{bison,
+  author       = {Charles Donnelly and Richard Stallman},
+  title        = {{GNU Bison}: The {Yacc}-Compatible Parser Generator},
+  organization = {Free Software Foundation},
+  url          = {https://www.gnu.org/software/bison/manual/}
+}

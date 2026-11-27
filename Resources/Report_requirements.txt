@@ -1,0 +1,10 @@
+Please submit a report (in PDF) with the following contents / sections:
+
+1. Introduction
+2. Domain Overview
+3. Literature Review
+4. Proposed Language: with subsections related to (a) language features (discussing syntax and semantics issues); (b)  BNF; (c) usage examples / code snippets
+5. Conclusion
+6. References
+
+Please mention the team members (name and roll no) on the title page.

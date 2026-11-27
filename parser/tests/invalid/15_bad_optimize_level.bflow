@@ -1,0 +1,5 @@
+// expect: REJECT - 'optimize' only allows none, speed or size
+project p { }
+profile release {
+    optimize fast;
+}

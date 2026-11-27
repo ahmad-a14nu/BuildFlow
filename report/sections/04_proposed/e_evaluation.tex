@@ -1,0 +1,66 @@
+% ---------------------------------------------------------------- 4.5 Evaluation
+\subsection{Evaluation: Readability and Writability}
+\label{sec:eval}
+
+We wrote the \emph{same} project (Figure~\ref{fig:graph}) in GNU Make, CMake and \BF{}. We then compared the code, measured its size, and compared \emph{when} common mistakes are detected. The discussion follows Sebesta's criteria~\cite{sebesta2016}. Listings~\ref{lst:make} and~\ref{lst:cmake} show the part that corresponds to the two \code{target} blocks and the \code{tests} task of Listing~\ref{lst:demo}. The complete files are in the project repository (\code{docs/samples/}).
+
+\lstinputlisting[language=GMake, linerange={14-14,16-16,20-30}, caption={GNU Make excerpt: library, executable and test task.}, label={lst:make}]{code/Makefile}
+
+\lstinputlisting[language=CMake, linerange={11-19}, caption={CMake excerpt: library, executable and test task.}, label={lst:cmake}]{code/CMakeLists.txt}
+
+\paragraph{Size.} Table~\ref{tab:metrics} counts the complete files (comments and blank lines excluded). The ``cryptic symbols'' column counts Make's \code{\$@ \$< \$\textasciicircum{} \$( := ?= +=}.
+
+\begin{table}[H]
+\centering
+\caption{Size of the complete running example in each language.}
+\label{tab:metrics}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Version} & \textbf{Lines} & \textbf{Tokens} & \textbf{Cryptic symbols} & \textbf{Files} \\
+\midrule
+GNU Make & 23 & 172 & 20 & 1 \\
+CMake (+ workflow script) & 12 + 4 & 95 + 29 = 124 & 0 & 2 \\
+\BF{} & 37 & 121 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\BF{} has the most lines because it puts one field per line. By tokens, a better measure of effort, it needs about 30\% fewer than Make and about the same as CMake. \BF{} is therefore \emph{not} shorter than CMake, and Meson is shorter still for simple builds. Its advantages are the following.
+
+\paragraph{Readability.} \BF{} has six constructs in one form and no special symbols. The type of every value is visible from its syntax: a path (\code{"src/main.cpp"}), a name (\code{core}), a number (\code{60}) or a fixed choice (\code{speed}). Compare \code{\$(CXX) \$(CXXFLAGS) \$< -L. -lcore -o \$@}, which the reader must decode, and CMake's separate command for each aspect of a target.
+
+\paragraph{Writability.} A writer learns one pattern and a set of field names. Profiles, tasks and workflows are written in the same file and form, whereas Make needs a recursive \code{\$(MAKE)} call and CMake needs an external script. The cost is that \BF{} has no variables or conditionals; reuse is limited to profiles.
+
+\paragraph{Reliability.} Table~\ref{tab:errors} lists the 15 rejection tests. The \BF{} column is measured with our parser. The Make and CMake column states only behaviour described in their official documentation~\cite{gnumake,cmakelanguage,cmaketutorial,cmakeaddlibrary,cmaketll,cmakecmp0037,cmakebuildtype}; ``---'' means no comparable case.
+
+\begin{table}[H]
+\centering
+\caption{When common mistakes are detected. \textbf{Bold}: \BF{} detects the mistake earlier than at least one other tool.}
+\label{tab:errors}
+\small
+\begin{tabularx}{\textwidth}{@{}rLlL@{}}
+\toprule
+\textbf{\#} & \textbf{Mistake} & \textbf{\BF{}} & \textbf{Make / CMake} \\
+\midrule
+1  & Missing \code{;} / separator & Parse error & Make: ``missing separator''; CMake: ``Parse error. Function missing ending ')'\,'' \\
+2  & Single value where a list is meant & \textbf{Parse error} & CMake: a quoted string is one argument, so it fails later as ``Cannot find source file'' \\
+3  & Text where a number is meant & \textbf{Parse error} & Make: variables are ``a string of text''; CMake: ``every object is a string'' \\
+4  & Keyword used as a name & Parse error & CMake: reserved names such as \code{all}, \code{clean} are rejected (CMP0037) \\
+5  & Target without a type & \textbf{Parse error} & Make: rules have no output type \\
+6  & Unknown target type & \textbf{Parse error} & CMake: a word in the type position is read as a source file, so it fails later \\
+7  & Action written like a file & \textbf{Parse error} & Make: skipped if a file of that name exists, unless declared \code{.PHONY} \\
+8  & Wrong \code{on\_failure} value & \textbf{Parse error} & --- \\
+9  & Missing project header & Parse error & CMake: warning only; it assumes a default project \\
+10 & Unclosed block & Parse error & Make: ``missing `endif'\,''; CMake: ``Flow control statements are not properly nested'' \\
+11 & Unterminated string & \textbf{Lexical error} & Make: passed to the shell, which fails at \emph{run time} \\
+12 & Trailing comma in a list & Parse error & --- \\
+13 & File name where a target name is meant & \textbf{Parse error} & CMake: an unknown name becomes a linker \code{-l} flag, so it fails only at \emph{link time} \\
+14 & Make syntax in a \BF{} file & Parse error & --- \\
+15 & Unknown optimisation level & \textbf{Parse error} & CMake: any build type name is allowed (custom types) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In Make and CMake, many of these mistakes surface late (at generation, link or run time) or not at all, because values are untyped strings. In \BF{} they are syntax errors, reported immediately with the line, the column and the allowed alternatives.
+
+\paragraph{Limitations.} The evaluation is design-based, not a user study. The Make and CMake samples were written from their documentation but not executed, because neither tool was installed. The measurements come from one small project. \BF{} does not yet support platform-specific settings (CMake's \code{if(WIN32)}) or external libraries (\code{find\_package}); a \code{when windows \{...\}} block and a \code{uses [...]} field would each fit the existing grammar.

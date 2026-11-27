@@ -1,0 +1,46 @@
+// Demo project: static library "core" + executable "app",
+// debug/release profiles, a test task, a CI workflow and a release guard.
+project demo {
+    language "cpp";
+    version  "1.0";
+}
+
+profile debug {
+    optimize none;
+    debug_info true;
+    warnings all;
+    defines ["DEBUG"];
+}
+
+profile release {
+    optimize speed;
+    debug_info false;
+    warnings error;
+    defines ["NDEBUG"];
+}
+
+target core : library {
+    sources  ["src/core.cpp", "src/util.cpp"];
+    includes ["include"];
+}
+
+target app : executable {
+    sources ["src/main.cpp"];
+    depends [core];
+}
+
+task tests {
+    after [app];
+    run "./app --test";
+}
+
+workflow ci {
+    profile release;
+    steps [app, tests];
+    on_failure stop;
+}
+
+guard release_gate {
+    require [tests];
+    on_failure block;
+}

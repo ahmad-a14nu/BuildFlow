@@ -1,0 +1,22 @@
+RESULT  EXPECTED  GOT       FILE
+PASS    accept    accept    valid/01_demo.bflow
+PASS    accept    accept    valid/02_minimal.bflow
+PASS    accept    accept    valid/03_every_field.bflow
+PASS    accept    accept    valid/04_layout_freedom.bflow
+PASS    reject    reject    invalid/01_missing_semicolon.bflow
+PASS    reject    reject    invalid/02_list_required.bflow
+PASS    reject    reject    invalid/03_integer_required.bflow
+PASS    reject    reject    invalid/04_keyword_as_name.bflow
+PASS    reject    reject    invalid/05_target_without_type.bflow
+PASS    reject    reject    invalid/06_unknown_target_type.bflow
+PASS    reject    reject    invalid/07_task_with_type.bflow
+PASS    reject    reject    invalid/08_guard_wrong_action.bflow
+PASS    reject    reject    invalid/09_missing_project.bflow
+PASS    reject    reject    invalid/10_unclosed_block.bflow
+PASS    reject    reject    invalid/11_unterminated_string.bflow
+PASS    reject    reject    invalid/12_trailing_comma.bflow
+PASS    reject    reject    invalid/13_depends_on_strings.bflow
+PASS    reject    reject    invalid/14_make_syntax.bflow
+PASS    reject    reject    invalid/15_bad_optimize_level.bflow
+
+19 passed, 0 failed, 19 total

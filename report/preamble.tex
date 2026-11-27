@@ -1,0 +1,113 @@
+% ------------------------------------------------------------------ preamble.tex
+% Packages, colours, macros and code-listing styles. Loaded by main.tex.
+
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}   % the BNF file uses the character ε
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}                    % typewriter font for code (Latin Modern Mono)
+\usepackage{newtxtext}                  % body text in Times (overrides the lmodern roman font)
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{needspace}                  % keep "References" heading with its first entries
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\usepackage[nottoc,numbib]{tocbibind}   % numbered "References" section
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}   % lets lines with long \code{...} words wrap instead of overflowing
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\BF}{BuildFlow}
+\newcommand{\code}[1]{\texttt{#1}}            % inline code (escape _ { } $ # by hand)
+\newcommand{\yes}{\checkmark}
+\newcommand{\no}{--}
+
+% ---------------------------------------------------------------- colours
+\definecolor{kw}{RGB}{0,70,160}
+\definecolor{kw2}{RGB}{140,60,0}
+\definecolor{str}{RGB}{0,120,40}
+\definecolor{cmt}{RGB}{120,120,120}
+\definecolor{nt}{RGB}{130,0,130}
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{frame}{RGB}{200,200,200}
+
+% ---------------------------------------------------------------- listings
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{frame},
+  framesep=4pt, xleftmargin=6pt, xrightmargin=6pt,
+  breaklines=true, breakatwhitespace=true,
+  showstringspaces=false,
+  upquote=true,
+  captionpos=b,
+  keywordstyle=\color{kw}\bfseries,
+  keywordstyle={[2]\color{kw2}},
+  stringstyle=\color{str},
+  commentstyle=\color{cmt}\itshape,
+  extendedchars=true,
+  literate={ε}{{$\varepsilon$}}1,
+}
+
+\lstdefinelanguage{BuildFlow}{
+  morekeywords={project,profile,target,task,workflow,guard},
+  morekeywords=[2]{language,version,description,optimize,debug_info,warnings,
+    flags,defines,sources,depends,includes,run,after,timeout,retry,steps,
+    on_failure,require,executable,library,none,speed,size,off,default,all,
+    error,stop,continue,block,warn,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]",
+}
+
+\lstdefinelanguage{BNF}{
+  morekeywords={IDENT,STRING,INTEGER},
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+  moredelim=[s][\color{nt}]{<}{>},
+}
+
+\lstdefinelanguage{GMake}{
+  morekeywords={ifeq,else,endif,.PHONY},
+  alsoletter={.},
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+}
+
+\lstdefinelanguage{CMake}{
+  morekeywords={cmake_minimum_required,project,set,add_library,add_executable,
+    target_link_libraries,target_include_directories,add_custom_target,
+    add_dependencies,if,endif},
+  morekeywords=[2]{VERSION,LANGUAGES,CXX,STATIC,PUBLIC,PRIVATE,COMMAND},
+  sensitive=false,
+  morecomment=[l]{\#},
+  morestring=[b]",
+}
+
+\lstdefinestyle{output}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{white},
+  language={},
+}
+% Keep a short listing (and its caption) on one page: the content is boxed, so it
+% never splits, and it moves to the next page only if it really does not fit.
+\newenvironment{keepbox}{\par\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\smallskip}

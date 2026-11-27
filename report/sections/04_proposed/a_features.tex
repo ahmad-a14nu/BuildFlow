@@ -1,0 +1,48 @@
+% ---------------------------------------------------------------- 4.1 Language features
+\subsection{Language Features: Syntax and Semantics}
+\label{sec:features}
+
+\paragraph{Design goals.} The S-class problems of Table~\ref{tab:problems} give five goals:
+\textbf{D1}~one declaration form, \code{keyword name \{ field value; ... \}}, for every construct (CM1, CM5);
+\textbf{D2}~typed values checked by the grammar (MK4, CM2);
+\textbf{D3}~files and actions as different constructs (MK3);
+\textbf{D4}~layout is never significant, and there are no special symbols (MK1, MK2);
+\textbf{D5}~profiles, tasks and workflows are first-class (MK5, CM7, X1).
+A deliberately modest sixth construct, \code{guard}, records release preconditions (X2). It declares intent only; \BF{} does not claim to enforce it.
+
+\paragraph{Lexical structure.} \code{IDENT}: a letter or \code{\_} followed by letters, digits or \code{\_}; reserved words are not identifiers (\code{run} is rejected as a name, \code{runner} is accepted). \code{STRING}: double-quoted text on one line, with \code{\textbackslash"} and \code{\textbackslash\textbackslash} escapes, used for paths, commands and versions. \code{INTEGER}: digits. Keywords are case-sensitive; the symbols are \code{\{ \} [ ] ; , :}. Spaces, TABs, newlines and \code{//} comments are ignored.
+
+\paragraph{Constructs.} A program is one \code{project} declaration followed by any number of other declarations, in any order. Table~\ref{tab:constructs} lists every field and the type of value it accepts; the types are enforced by the grammar.
+
+\begin{table}[H]
+\centering
+\caption{\BF{} constructs and fields. \emph{str} = \code{STRING}, \emph{int} = \code{INTEGER}, \emph{name} = \code{IDENT}, \emph{[str]} and \emph{[name]} = lists, \emph{bool} = \code{true|false}.}
+\label{tab:constructs}
+\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Construct (purpose)} & \textbf{Fields and value types} \\
+\midrule
+\code{project} \emph{name} (metadata) & \code{language} str; \code{version} str; \code{description} str \\
+\code{profile} \emph{name} (settings) & \code{optimize} \{\code{none|speed|size}\}; \code{debug\_info} bool; \code{warnings} \{\code{off|default|all|error}\}; \code{flags} [str]; \code{defines} [str]; \code{description} str \\
+\code{target} \emph{name} \code{:} \{\code{executable|library}\} (a file) & \code{sources} [str]; \code{depends} [name]; \code{includes} [str]; \code{defines} [str]; \code{flags} [str]; \code{description} str \\
+\code{task} \emph{name} (an action) & \code{run} str; \code{after} [name]; \code{timeout} int; \code{retry} int; \code{description} str \\
+\code{workflow} \emph{name} (pipeline) & \code{profile} name; \code{steps} [name]; \code{on\_failure} \{\code{stop|continue}\}; \code{description} str \\
+\code{guard} \emph{name} (release rule) & \code{require} [name]; \code{on\_failure} \{\code{block|warn}\}; \code{description} str \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Syntax design decisions.}
+\begin{itemize}
+  \item \textbf{Type in the target header} (\code{target app : executable \{...\}}). A context-free grammar cannot practically require that one field appears among freely ordered fields, so a \code{type} field would be optional. Placing the type in the header makes it mandatory by construction.
+  \item \textbf{Names vs.\ strings.} References to declarations are identifiers (\code{depends [core]}), and file paths are strings (\code{sources ["core.cpp"]}). Mixing them is a syntax error.
+  \item \textbf{Closed value sets.} \code{optimize}, \code{warnings} and \code{on\_failure} accept only fixed keywords, so \code{optimize fast;} is rejected instead of being silently ignored.
+  \item \textbf{Context-dependent fields without ambiguity.} \code{on\_failure} takes \code{stop|continue} in a workflow but \code{block|warn} in a guard. Similarly, \code{profile} starts a declaration at the top level but is a field inside a workflow. Field rules are local to their block, so the grammar stays conflict-free.
+  \item \textbf{Explicit terminators} (\code{;} and \code{\}}) make line breaks meaningless, so errors point at an exact token. Empty blocks and lists are allowed.
+\end{itemize}
+
+\paragraph{Semantics.} A \code{target} declares an output of the given type, built from \code{sources} with \code{includes}, \code{defines} and \code{flags}, after and linked against its \code{depends}. A selected \code{profile} applies to all targets. A \code{task} runs its command after its \code{after} list succeeds, with up to \code{retry} extra attempts of at most \code{timeout} seconds each. A \code{workflow} runs \code{steps} in order under a \code{profile}. A \code{guard} states which tasks a release requires.
+A grammar decides whether text is well-formed, not whether it is meaningful; Chomsky's ``colorless green ideas sleep furiously'' is grammatical yet meaningless~\cite{chomsky1957}. Likewise, \code{depends [ghost];} parses even if no target \code{ghost} exists. The following \emph{static semantic} rules belong to a checker beyond the grammar~\cite{aho2006}: every referenced name must be declared, the dependency graph must be acyclic, and fields and names must not be duplicated. \emph{Dynamic} semantics (executing builds, enforcing guards) are out of scope.
+
+Each design goal is backed by parser evidence: the rejection tests in Table~\ref{tab:errors} show the grammar catching exactly the mistakes that goals D1--D5 target.

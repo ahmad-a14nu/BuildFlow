@@ -1,0 +1,4 @@
+// expect: REJECT - Make-style rules are not BuildFlow (no tab recipes)
+project p { }
+app: main.cpp
+	g++ main.cpp -o app

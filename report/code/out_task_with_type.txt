@@ -1,0 +1,5 @@
+REJECTED  tests/invalid/07_task_with_type.bflow
+tests/invalid/07_task_with_type.bflow:3:12: syntax error: unexpected ':'
+    task tests : executable {
+               ^
+  expected: '{'

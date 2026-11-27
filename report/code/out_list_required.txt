@@ -1,0 +1,5 @@
+REJECTED  tests/invalid/02_list_required.bflow
+tests/invalid/02_list_required.bflow:4:13: syntax error: unexpected string "main.cpp"
+        sources "main.cpp";
+                ^
+  expected: '['

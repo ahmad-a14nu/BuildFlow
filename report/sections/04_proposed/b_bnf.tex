@@ -1,0 +1,9 @@
+% ---------------------------------------------------------------- 4.2 BNF
+\subsection{BNF Grammar}
+\label{sec:bnf}
+
+The grammar uses \emph{strict} BNF, the notation introduced for ALGOL~60~\cite{naur1963}. It avoids the EBNF shortcuts \code{*}, \code{+} and \code{?}, so it works in Bison~\cite{bison}, ANTLR or Lark~\cite{lark} with only notational changes. Repetition is written as recursion: \code{<xs> ::= <x> <xs> | $\varepsilon$} means ``zero or more''. Listing~\ref{lst:bnf} is the complete, frozen grammar (v1.0). It is copied from the file the parser is built from, with only the comment lines removed.
+
+\lstinputlisting[language=BNF, caption={Complete \BF{} 1.0 grammar in strict BNF (31 productions).}, label={lst:bnf}]{code/buildflow_rules.bnf}
+
+\paragraph{Properties.} Building the LALR(1) table~\cite{knuth1965,aho2006} reports \textbf{0 shift/reduce and 0 reduce/reduce conflicts}. The grammar is therefore unambiguous and parsable with one token of look-ahead, using the same algorithm as Bison. Every declaration and field starts with its own keyword, so after one token the parser always knows which rule applies. As a sanity check, the same tool correctly reports a conflict for the classic ambiguous grammar \code{<e> ::= <e> "+" <e> | INTEGER}.

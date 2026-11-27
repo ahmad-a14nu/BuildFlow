@@ -1,0 +1,2 @@
+# BuildFlow parser dependencies (Python 3.10+; tested with Python 3.14.6)
+lark==1.3.1

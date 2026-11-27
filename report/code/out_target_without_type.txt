@@ -1,0 +1,5 @@
+REJECTED  tests/invalid/05_target_without_type.bflow
+tests/invalid/05_target_without_type.bflow:3:12: syntax error: unexpected '{'
+    target app {
+               ^
+  expected: ':'

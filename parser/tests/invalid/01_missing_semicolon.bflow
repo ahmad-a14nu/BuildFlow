@@ -1,0 +1,5 @@
+// expect: REJECT - Missing ';' after a field
+project p { }
+target app : executable {
+    sources ["main.cpp"]
+}

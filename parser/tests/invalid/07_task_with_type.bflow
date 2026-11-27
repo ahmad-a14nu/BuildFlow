@@ -1,0 +1,5 @@
+// expect: REJECT - A task is an action, never a file, so it has no type
+project p { }
+task tests : executable {
+    run "./app --test";
+}

@@ -59,6 +59,7 @@ The project follows one line of reasoning: **problem → design → grammar → 
 | 6 | [docs/samples/demo.bflow](docs/samples/demo.bflow) next to [docs/samples/Makefile](docs/samples/Makefile) and [docs/samples/CMakeLists.txt](docs/samples/CMakeLists.txt) | The same project in three languages, side by side | 5 min |
 | 7 | Run the [Quick start](#quick-start) commands below | **See it work**: 19/19 tests pass; try breaking a file yourself | 10 min |
 | 8 | [docs/03_test_cases_explained.md](docs/03_test_cases_explained.md) | **Evidence**: every test, its real error message, how to fix it, and how Make/CMake would behave | 20 min |
+| 8b | [docs/04_similar_languages.md](docs/04_similar_languages.md) | **Prior art**: GN, Qbs, Nix, Cargo and CMakePresets, which look like BuildFlow, and how we differ (viva answers) | 10 min |
 | 9 | [report/](report/) (the compiled PDF) | The **final write-up** that combines everything above | as needed |
 
 ### Shorter paths
@@ -136,6 +137,7 @@ Project/
 │   ├── 01_problem_analysis_and_scope.md   Make/CMake problems, what we fix and why
 │   ├── 02_grammar_explained.md            grammars from zero, then each construct in Make vs CMake vs BuildFlow
 │   ├── 03_test_cases_explained.md         every test: error, fix, Make/CMake comparison
+│   ├── 04_similar_languages.md            GN, Qbs, Nix, Cargo: languages that look like BuildFlow
 │   └── samples/                           the same project in Make, CMake (+ ci.sh) and BuildFlow
 │
 ├── report/                    LaTeX report (modular)
@@ -170,6 +172,7 @@ grammar/buildflow.bnf ──bnf_to_lark.py──► Lark grammar ──Lark (LAL
 | understand why BuildFlow exists and what it fixes | [docs/01_problem_analysis_and_scope.md](docs/01_problem_analysis_and_scope.md) |
 | learn what a grammar is, then see each construct in Make, CMake and BuildFlow | [docs/02_grammar_explained.md](docs/02_grammar_explained.md) |
 | understand every test, its error and how to fix it | [docs/03_test_cases_explained.md](docs/03_test_cases_explained.md) |
+| know which existing languages look like BuildFlow, and how we differ | [docs/04_similar_languages.md](docs/04_similar_languages.md) |
 | use or modify the parser | [parser/README.md](parser/README.md) |
 | build the report PDF | [report/README.md](report/README.md) |
 | see every project decision and its reason | [Resources/PROJECT_MEMORY.md](Resources/PROJECT_MEMORY.md) |

@@ -1,0 +1,5 @@
+REJECTED  tests/invalid/11_unterminated_string.bflow
+tests/invalid/11_unterminated_string.bflow:4:9: syntax error: unexpected character '"'
+        run "./app --test;
+            ^
+  hint: a string is missing its closing quote (strings cannot span lines)

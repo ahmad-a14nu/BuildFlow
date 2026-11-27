@@ -1,0 +1,5 @@
+// expect: REJECT - 'retry' needs an integer, not a string
+project p { }
+task tests {
+    retry "two";
+}

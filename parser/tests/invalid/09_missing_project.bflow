@@ -1,0 +1,4 @@
+// expect: REJECT - Every file must start with a project block
+target app : executable {
+    sources ["main.cpp"];
+}

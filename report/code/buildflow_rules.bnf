@@ -1,0 +1,74 @@
+<program>             ::= <project-decl> <decl-list>
+<decl-list>           ::= <decl> <decl-list>
+                        | ε
+<decl>                ::= <profile-decl>
+                        | <target-decl>
+                        | <task-decl>
+                        | <workflow-decl>
+                        | <guard-decl>
+
+<project-decl>        ::= "project" IDENT "{" <project-fields> "}"
+<project-fields>      ::= <project-field> <project-fields>
+                        | ε
+<project-field>       ::= "language" STRING ";"
+                        | "version" STRING ";"
+                        | "description" STRING ";"
+
+<profile-decl>        ::= "profile" IDENT "{" <profile-fields> "}"
+<profile-fields>      ::= <profile-field> <profile-fields>
+                        | ε
+<profile-field>       ::= "optimize" <opt-level> ";"
+                        | "debug_info" <boolean> ";"
+                        | "warnings" <warning-level> ";"
+                        | "flags" <string-list> ";"
+                        | "defines" <string-list> ";"
+                        | "description" STRING ";"
+<opt-level>           ::= "none" | "speed" | "size"
+<warning-level>       ::= "off" | "default" | "all" | "error"
+
+<target-decl>         ::= "target" IDENT ":" <target-type> "{" <target-fields> "}"
+<target-fields>       ::= <target-field> <target-fields>
+                        | ε
+<target-field>        ::= "sources" <string-list> ";"
+                        | "depends" <ident-list> ";"
+                        | "includes" <string-list> ";"
+                        | "defines" <string-list> ";"
+                        | "flags" <string-list> ";"
+                        | "description" STRING ";"
+<target-type>         ::= "executable" | "library"
+
+<task-decl>           ::= "task" IDENT "{" <task-fields> "}"
+<task-fields>         ::= <task-field> <task-fields>
+                        | ε
+<task-field>          ::= "run" STRING ";"
+                        | "after" <ident-list> ";"
+                        | "timeout" INTEGER ";"
+                        | "retry" INTEGER ";"
+                        | "description" STRING ";"
+
+<workflow-decl>       ::= "workflow" IDENT "{" <workflow-fields> "}"
+<workflow-fields>     ::= <workflow-field> <workflow-fields>
+                        | ε
+<workflow-field>      ::= "profile" IDENT ";"
+                        | "steps" <ident-list> ";"
+                        | "on_failure" <workflow-action> ";"
+                        | "description" STRING ";"
+<workflow-action>     ::= "stop" | "continue"
+
+<guard-decl>          ::= "guard" IDENT "{" <guard-fields> "}"
+<guard-fields>        ::= <guard-field> <guard-fields>
+                        | ε
+<guard-field>         ::= "require" <ident-list> ";"
+                        | "on_failure" <guard-action> ";"
+                        | "description" STRING ";"
+<guard-action>        ::= "block" | "warn"
+
+<ident-list>          ::= "[" "]"
+                        | "[" <idents> "]"
+<idents>              ::= IDENT
+                        | IDENT "," <idents>
+<string-list>         ::= "[" "]"
+                        | "[" <strings> "]"
+<strings>             ::= STRING
+                        | STRING "," <strings>
+<boolean>             ::= "true" | "false"

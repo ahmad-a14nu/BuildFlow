@@ -1,0 +1,104 @@
+# BuildFlow 1.0 grammar, strict BNF (master copy). FROZEN 27 Nov 2026.
+# Conventions:
+#   <name>    non-terminal
+#   "word"    terminal (keyword or symbol), case-sensitive
+#   IDENT, STRING, INTEGER   token classes (see Lexical rules at the end)
+#   ε         empty production
+#   |         alternative (a line starting with | continues the previous rule)
+# No EBNF shortcuts (*, +, ?, grouping) are used, so the grammar is portable
+# to Bison, ANTLR and Lark without changes to its structure.
+
+# ---------------------------------------------------------------- program
+<program>             ::= <project-decl> <decl-list>
+<decl-list>           ::= <decl> <decl-list>
+                        | ε
+<decl>                ::= <profile-decl>
+                        | <target-decl>
+                        | <task-decl>
+                        | <workflow-decl>
+                        | <guard-decl>
+
+# ---------------------------------------------------------------- project
+<project-decl>        ::= "project" IDENT "{" <project-fields> "}"
+<project-fields>      ::= <project-field> <project-fields>
+                        | ε
+<project-field>       ::= "language" STRING ";"
+                        | "version" STRING ";"
+                        | "description" STRING ";"
+
+# ---------------------------------------------------------------- profile
+<profile-decl>        ::= "profile" IDENT "{" <profile-fields> "}"
+<profile-fields>      ::= <profile-field> <profile-fields>
+                        | ε
+<profile-field>       ::= "optimize" <opt-level> ";"
+                        | "debug_info" <boolean> ";"
+                        | "warnings" <warning-level> ";"
+                        | "flags" <string-list> ";"
+                        | "defines" <string-list> ";"
+                        | "description" STRING ";"
+<opt-level>           ::= "none" | "speed" | "size"
+<warning-level>       ::= "off" | "default" | "all" | "error"
+
+# ---------------------------------------------------------------- target
+# The type is part of the header, so a target WITHOUT a type is a syntax error.
+<target-decl>         ::= "target" IDENT ":" <target-type> "{" <target-fields> "}"
+<target-fields>       ::= <target-field> <target-fields>
+                        | ε
+<target-field>        ::= "sources" <string-list> ";"
+                        | "depends" <ident-list> ";"
+                        | "includes" <string-list> ";"
+                        | "defines" <string-list> ";"
+                        | "flags" <string-list> ";"
+                        | "description" STRING ";"
+<target-type>         ::= "executable" | "library"
+
+# ---------------------------------------------------------------- task
+<task-decl>           ::= "task" IDENT "{" <task-fields> "}"
+<task-fields>         ::= <task-field> <task-fields>
+                        | ε
+<task-field>          ::= "run" STRING ";"
+                        | "after" <ident-list> ";"
+                        | "timeout" INTEGER ";"
+                        | "retry" INTEGER ";"
+                        | "description" STRING ";"
+
+# ---------------------------------------------------------------- workflow
+<workflow-decl>       ::= "workflow" IDENT "{" <workflow-fields> "}"
+<workflow-fields>     ::= <workflow-field> <workflow-fields>
+                        | ε
+<workflow-field>      ::= "profile" IDENT ";"
+                        | "steps" <ident-list> ";"
+                        | "on_failure" <workflow-action> ";"
+                        | "description" STRING ";"
+<workflow-action>     ::= "stop" | "continue"
+
+# ---------------------------------------------------------------- guard
+<guard-decl>          ::= "guard" IDENT "{" <guard-fields> "}"
+<guard-fields>        ::= <guard-field> <guard-fields>
+                        | ε
+<guard-field>         ::= "require" <ident-list> ";"
+                        | "on_failure" <guard-action> ";"
+                        | "description" STRING ";"
+<guard-action>        ::= "block" | "warn"
+
+# ---------------------------------------------------------------- shared
+<ident-list>          ::= "[" "]"
+                        | "[" <idents> "]"
+<idents>              ::= IDENT
+                        | IDENT "," <idents>
+<string-list>         ::= "[" "]"
+                        | "[" <strings> "]"
+<strings>             ::= STRING
+                        | STRING "," <strings>
+<boolean>             ::= "true" | "false"
+
+# ---------------------------------------------------------------- lexical rules
+# IDENT    letter or _, then letters, digits or _ ; reserved words are NOT IDENTs
+# STRING   double-quoted text; \" and \\ escapes allowed; no raw newline inside
+# INTEGER  one or more digits 0-9
+# COMMENT  // to end of line (ignored)
+# SPACE    spaces, TABS, carriage returns and newlines (ignored; never significant)
+# Reserved words: every quoted word above, e.g. project profile target task
+#   workflow guard executable library sources depends run after steps
+#   on_failure true false ...
+# Symbols: { } [ ] ; , :

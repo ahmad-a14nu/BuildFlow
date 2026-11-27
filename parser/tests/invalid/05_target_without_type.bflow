@@ -1,0 +1,5 @@
+// expect: REJECT - A target must state its type in the header
+project p { }
+target app {
+    sources ["main.cpp"];
+}

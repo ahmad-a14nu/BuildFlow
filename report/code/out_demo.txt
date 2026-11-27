@@ -1,0 +1,9 @@
+ACCEPTED  tests/valid/01_demo.bflow
+  line   3: project demo
+  line   8: profile debug
+  line  15: profile release
+  line  22: target core : library
+  line  27: target app : executable
+  line  32: task tests
+  line  37: workflow ci
+  line  43: guard release_gate

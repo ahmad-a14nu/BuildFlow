@@ -1,0 +1,2 @@
+// Smallest valid program: one project block with no fields.
+project minimal { }

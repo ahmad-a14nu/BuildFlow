@@ -1,0 +1,7 @@
+% ================================================================ 5. Conclusion
+\section{Conclusion}
+\label{sec:concl}
+
+We proposed \BF{}, a declarative DSL for software build management. A review of GNU Make and CMake separated their problems into syntactic, model and runtime classes, and \BF{} was designed to remove the syntactic ones while claiming only what its grammar can show. The language has six constructs (\code{project}, \code{profile}, \code{target}, \code{task}, \code{workflow}, \code{guard}) written in one block form, with values typed by the grammar. It removes TAB-sensitivity and cryptic symbols, separates files from actions, and brings profiles, tasks and workflows into one file. Its strict BNF has 31 productions and no LALR(1) conflicts. The parser is generated mechanically from that BNF, passes all 19 tests, and also offers an interactive mode. \BF{} is not shorter than CMake, but it is more uniform and readable, and it reports many mistakes immediately that Make and CMake catch late or never.
+
+\paragraph{Future work.} A semantic checker (undefined names, cycles, duplicates); platform blocks and external libraries; a back end that generates Ninja or CMake files; and a user study comparing reading and writing time against Make, CMake and Meson.

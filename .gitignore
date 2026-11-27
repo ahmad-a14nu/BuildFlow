@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------- Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# ---------------------------------------------------------------- generated bundles
+# Rebuilt by report/sync_code.py; upload it to Overleaf, don't commit it
+report_overleaf.zip
+
+# ---------------------------------------------------------------- LaTeX build output
+# (only if someone compiles locally; Overleaf keeps these on its side)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+# (report/main.pdf is NOT ignored: the final PDF is a deliverable)
+
+# ---------------------------------------------------------------- local tool settings
+.claude/settings.local.json
+.vscode/
+
+# ---------------------------------------------------------------- OS files
+.DS_Store
+Thumbs.db
+desktop.ini

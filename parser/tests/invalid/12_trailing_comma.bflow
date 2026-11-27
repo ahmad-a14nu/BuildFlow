@@ -1,0 +1,5 @@
+// expect: REJECT - A list cannot end with a comma
+project p { }
+workflow ci {
+    steps [app, tests,];
+}
